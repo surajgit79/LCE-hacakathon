@@ -1,0 +1,10 @@
+flask
+flask-cors
+pymongo
+groq
+python-dotenv
+requests
+dnspython
+PyMuPDF
+Pillow
+uuid
