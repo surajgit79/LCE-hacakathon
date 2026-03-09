@@ -20,11 +20,16 @@ def call_groq(system_prompt, user_prompt, max_tokens=2000):
         raise Exception(f'Groq API error: {str(e)}')
 
 def parse_json_response(text):
+    if not text or not text.strip():
+        return {}
     text = text.strip()
     if text.startswith('```'):
         lines = text.split('\n')
         text = '\n'.join(lines[1:-1] if text.endswith('```') else lines[1:])
-    return json.loads(text.strip())
+    try:
+        return json.loads(text.strip())
+    except json.JSONDecodeError:
+        return {}
 
 SYSTEM_BASE = """You are an expert curriculum designer and AI teaching assistant. 
 You generate structured, pedagogically sound educational content grounded strictly 
@@ -40,23 +45,31 @@ authoritative source. Only generate content covered in this syllabus:
 {syllabus_text[:3000]}
 """
     user = f"""{syllabus_section}
-Generate a complete lesson for:
+Generate a comprehensive, detailed lesson for:
 Subject: {subject} | Grade: {grade} | Topic: {topic}
 Curriculum Standard: {standard} | Teaching Style: {style}
 Student Needs: {', '.join(needs)}
 
+Requirements:
+- Introduction should be 4-5 engaging sentences setting up the lesson
+- Each core concept should have substantial content (3-5 paragraphs each)
+- Include detailed examples with step-by-step explanations
+- Real-world application should be thorough with multiple examples
+- Key takeaways should be comprehensive (at least 5-6 points)
+- Discussion questions should be thought-provoking (at least 4-5 questions)
+
 Return ONLY valid JSON:
 {{
   "master_lesson": {{
-    "introduction": "2-3 engaging sentences to open the lesson",
+    "introduction": "4-5 engaging sentences to open the lesson",
     "core_concepts": [
       {{ "heading": str, "content": str, "example": str }}
     ],
     "real_world_application": str,
-    "key_takeaways": [str, str, str],
-    "discussion_questions": [str, str]
+    "key_takeaways": [str, str, str, str, str, str],
+    "discussion_questions": [str, str, str, str, str]
   }},
-  "summary": "3-sentence lesson summary",
+  "summary": "4-5 sentence comprehensive lesson summary",
   "tags": ["tag1", "tag2", "tag3"],
   "needs_math": true,
   "needs_diagram": true,
@@ -64,8 +77,8 @@ Return ONLY valid JSON:
   "math_topic": str,
   "diagram_topic": str,
   "chart_suggestion": str
-}}"""
-    return parse_json_response(call_groq(SYSTEM_BASE, user, 3000))
+ }}"""
+    return parse_json_response(call_groq(SYSTEM_BASE, user, 5000))
 
 def generate_math(math_topic, grade, subject):
     user = f"""

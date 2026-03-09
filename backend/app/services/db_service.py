@@ -11,7 +11,7 @@ def is_mongo_connected():
     return getattr(current_app, 'mongo_connected', False)
 
 def init_user(uid, name, email):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         users = db['users']
         existing = users.find_one({'uid': uid})
@@ -36,7 +36,7 @@ def init_user(uid, name, email):
         return existing or {'uid': uid}
 
 def save_lesson(lesson_data):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         lessons.insert_one(lesson_data)
@@ -46,7 +46,7 @@ def save_lesson(lesson_data):
     return lesson_data.get('session_id')
 
 def get_lessons(user_uid):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         return list(lessons.find({'user_uid': user_uid}).sort('created_at', -1))
@@ -55,7 +55,7 @@ def get_lessons(user_uid):
         return storage.find_lessons(user_uid)
 
 def get_lesson(session_id):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         return lessons.find_one({'session_id': session_id})
@@ -64,7 +64,7 @@ def get_lesson(session_id):
         return storage.find_lesson(session_id)
 
 def update_lesson(session_id, updates):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         lessons.update_one({'session_id': session_id}, {'$set': updates})
@@ -73,7 +73,7 @@ def update_lesson(session_id, updates):
         storage.update_lesson(session_id, updates)
 
 def delete_lesson(session_id):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         lessons.delete_one({'session_id': session_id})
@@ -82,7 +82,7 @@ def delete_lesson(session_id):
         storage.delete_lesson(session_id)
 
 def save_note(note_data):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         notes = db['notes']
         notes.insert_one(note_data)
@@ -92,7 +92,7 @@ def save_note(note_data):
     return str(note_data.get('_id'))
 
 def get_notes(session_id):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         notes = db['notes']
         return list(notes.find({'session_id': session_id}).sort('created_at', -1))
@@ -101,7 +101,7 @@ def get_notes(session_id):
         return storage.find_notes(session_id)
 
 def update_note(note_id, content):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         notes = db['notes']
         from bson import ObjectId
@@ -111,7 +111,7 @@ def update_note(note_id, content):
         storage.update_note(note_id, content)
 
 def delete_note(note_id):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         notes = db['notes']
         from bson import ObjectId
@@ -121,7 +121,7 @@ def delete_note(note_id):
         storage.delete_note(note_id)
 
 def save_exam(exam_data):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         exams = db['exams']
         exams.insert_one(exam_data)
@@ -131,7 +131,7 @@ def save_exam(exam_data):
     return str(exam_data.get('_id'))
 
 def get_exam(exam_id):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         exams = db['exams']
         from bson import ObjectId
@@ -141,7 +141,7 @@ def get_exam(exam_id):
         return storage.find_exam(exam_id)
 
 def get_user_stats(user_uid):
-    if is_mongo_connected() and get_db():
+    if is_mongo_connected() and get_db() is not None:
         db = get_db()
         lessons = db['lessons']
         notes = db['notes']

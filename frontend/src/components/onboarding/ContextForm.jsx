@@ -20,10 +20,12 @@ const ContextForm = ({ syllabusText, syllabusStructure, onBack }) => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [statusMessage, setStatusMessage] = useState('')
+  const hasTopicsFromSyllabus = syllabusStructure?.topics && syllabusStructure.topics.length > 0
   const [formData, setFormData] = useState({
     subject: syllabusStructure?.subject || '',
     grade: syllabusStructure?.grade_level || '',
     topic: '',
+    selectedChapter: hasTopicsFromSyllabus ? syllabusStructure.topics[0] : '',
     curriculumStandard: '',
     teacherStyle: 'Lecture',
     studentNeeds: []
@@ -48,11 +50,12 @@ const ContextForm = ({ syllabusText, syllabusStructure, onBack }) => {
     }, 2000)
 
     try {
+      const topicToUse = hasTopicsFromSyllabus ? formData.selectedChapter : formData.topic
       const { data } = await createLesson({
         user_uid: user.uid,
         subject: formData.subject,
         grade: formData.grade,
-        topic: formData.topic,
+        topic: topicToUse,
         curriculum_standard: formData.curriculumStandard,
         teacher_style: formData.teacherStyle,
         student_needs: formData.studentNeeds,
@@ -106,43 +109,76 @@ const ContextForm = ({ syllabusText, syllabusStructure, onBack }) => {
       <p className="text-text-secondary mb-6">Tell us about what you want to teach</p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-text-secondary text-sm mb-2">Subject *</label>
-            <select
-              value={formData.subject}
-              onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-              className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-              required
-            >
-              <option value="">Select subject</option>
-              {subjects.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
+        {!hasTopicsFromSyllabus && (
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-text-secondary text-sm mb-2">Subject *</label>
+              <select
+                value={formData.subject}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                required
+              >
+                <option value="">Select subject</option>
+                {subjects.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-text-secondary text-sm mb-2">Grade *</label>
+              <select
+                value={formData.grade}
+                onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
+                className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                required
+              >
+                <option value="">Select grade</option>
+                {grades.map(g => <option key={g} value={g}>{g}</option>)}
+              </select>
+            </div>
           </div>
-          <div>
-            <label className="block text-text-secondary text-sm mb-2">Grade *</label>
-            <select
-              value={formData.grade}
-              onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
-              className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-              required
-            >
-              <option value="">Select grade</option>
-              {grades.map(g => <option key={g} value={g}>{g}</option>)}
-            </select>
+        )}
+
+        {hasTopicsFromSyllabus && (
+          <div className="bg-bg-secondary border border-border rounded-xl p-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-text-disabled text-xs uppercase mb-1">Subject</p>
+                <p className="text-text-primary font-medium">{syllabusStructure.subject}</p>
+              </div>
+              <div>
+                <p className="text-text-disabled text-xs uppercase mb-1">Grade</p>
+                <p className="text-text-primary font-medium">{syllabusStructure.grade_level}</p>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
 
         <div>
-          <label className="block text-text-secondary text-sm mb-2">Topic *</label>
-          <input
-            type="text"
-            value={formData.topic}
-            onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
-            placeholder="e.g., Newton's Laws of Motion"
-            className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            required
-          />
+          <label className="block text-text-secondary text-sm mb-2">
+            {hasTopicsFromSyllabus ? 'Select Chapter *' : 'Topic *'}
+          </label>
+          {hasTopicsFromSyllabus ? (
+            <select
+              value={formData.selectedChapter}
+              onChange={(e) => setFormData({ ...formData, selectedChapter: e.target.value })}
+              className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+              required
+            >
+              <option value="">Select chapter</option>
+              {syllabusStructure.topics.map((t, idx) => (
+                <option key={idx} value={t}>{t}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              value={formData.topic}
+              onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
+              placeholder="e.g., Newton's Laws of Motion"
+              className="w-full bg-bg-secondary border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+              required
+            />
+          )}
         </div>
 
         <div>
